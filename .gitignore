@@ -1,0 +1,4 @@
+*.pem
+*.tar
+.env
+node_modules/

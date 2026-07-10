@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label class="form-label">
                         <i class="fas fa-user"></i> Username
                     </label>
-                    <input type="text" name="username" class="form-control" 
+                <input type="text" id="username" name="username" class="form-control" 
                            placeholder="Enter username" required 
                            value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>">
                 </div>
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label class="form-label">
                         <i class="fas fa-lock"></i> Password
                     </label>
-                    <input type="password" name="password" class="form-control" 
+                    <input type="password" id="password" name="password" class="form-control" 
                            placeholder="Enter password" required>
                 </div>
                 
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <a href="forgot-password.php" class="forgot-link">Forgot Password?</a>
                 </div>
                 
-                <button type="submit" class="login-btn">
+                <button type="submit" id="login-btn" class="login-btn">
                     <i class="fas fa-sign-in-alt"></i> Login
                 </button>
                 

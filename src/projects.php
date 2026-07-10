@@ -1,51 +1,70 @@
 <?php
-// Quick fix for projects.php
-require_once 'config.php';
+// projects.php - FIXED TOP SECTION
 
-// Create direct database connection
+// Enable error reporting for debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Include the configuration file
+require_once __DIR__ . '/config.php';
+
+// Check if PDO connection exists
+if (!$db) {
+    die("❌ Database connection failed. Please check your configuration.");
+}
+
+// ========== GET PROJECTS FROM DATABASE ==========
 try {
-    $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", 
-        DB_USER, 
-        DB_PASS
-    );
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    
-    // Get projects directly
-    $sql = "SELECT p.*, s.name as state_name, l.name as lga_name 
+    // Get projects with location data
+    $sql = "SELECT p.*, 
+                   s.name as state_name, 
+                   l.name as lga_name,
+                   l.id as lga_id,
+                   s.id as state_id
             FROM projects p
             LEFT JOIN states s ON p.state_id = s.id
             LEFT JOIN lgas l ON p.lga_id = l.id
             ORDER BY p.created_at DESC";
     
-    $stmt = $pdo->prepare($sql);
+    $stmt = $db->prepare($sql);
     $stmt->execute();
-    $projects = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    // Get states for filter
-    $stmt = $pdo->prepare("SELECT * FROM states ORDER BY name");
-    $stmt->execute();
-    $states = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $projects = $stmt->fetchAll();
     
 } catch (PDOException $e) {
+    error_log("Database error in projects.php: " . $e->getMessage());
     $projects = [];
+    $error_message = "Unable to fetch projects: " . $e->getMessage();
+}
+
+// ========== GET STATES FOR FILTER ==========
+try {
+    $stmt = $db->prepare("SELECT * FROM states ORDER BY name");
+    $stmt->execute();
+    $states = $stmt->fetchAll();
+} catch (PDOException $e) {
+    error_log("Error fetching states: " . $e->getMessage());
     $states = [];
-    error_log("Database error: " . $e->getMessage());
 }
 
 // ========== PAGINATION ==========
 $projectsPerPage = 12;
 $currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$totalPages = ceil(count($projects) / $projectsPerPage);
+$totalProjects = count($projects);
+$totalPages = max(1, ceil($totalProjects / $projectsPerPage));
 
 // Validate current page
 if ($currentPage < 1) $currentPage = 1;
-if ($currentPage > $totalPages && $totalPages > 0) $currentPage = $totalPages;
+if ($currentPage > $totalPages) $currentPage = $totalPages;
 
 // Slice array for current page
 $startIndex = ($currentPage - 1) * $projectsPerPage;
 $currentPageProjects = array_slice($projects, $startIndex, $projectsPerPage);
 
+// Debug output (remove in production)
+if (isset($_GET['debug'])) {
+    echo "<!-- Total projects: " . $totalProjects . " -->\n";
+    echo "<!-- Projects in current page: " . count($currentPageProjects) . " -->\n";
+}
 ?>
 
 <!DOCTYPE html>

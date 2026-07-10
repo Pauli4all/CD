@@ -17,7 +17,7 @@ CREATE TABLE `admins` (
 
 
 INSERT INTO `admins` (`id`, `username`, `password`, `email`, `full_name`, `created_at`) VALUES
-(1, 'admin', '$2y$10$igY3O8RglosVrBjbF64V5OT3dScBypAzE.SxOCaF/z3/5xeT6q4Xe', 'admin@example.com', 'System Administrator', '2026-01-12 17:10:20');
+(1, 'admin', '$2y$10$8eUzMO.H2hdE0eNJsVQ0/.ssdBTRr7TypFkRMIUhfWVQLBFBFZSky', 'admin@example.com', 'System Administrator', '2026-01-12 17:10:20');
 
 
 

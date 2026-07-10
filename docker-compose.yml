@@ -16,7 +16,7 @@ services:
     container_name: halal_mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: 
       MYSQL_DATABASE: projects_work
     volumes:
       - db_data:/var/lib/mysql
